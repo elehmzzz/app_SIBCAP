@@ -1,3 +1,4 @@
+
 package com.example.app_sibcap.interfaceApi
 
 import com.example.app_sibcap.modelo.ApiResponse
@@ -8,6 +9,8 @@ import com.example.app_sibcap.modelo.RegistroResponse
 import com.example.app_sibcap.modelo.dataDetalleLibro
 import com.example.app_sibcap.modelo.dataLibros
 import com.example.app_sibcap.modelo.PerfilResponse
+import com.example.app_sibcap.modelo.PrestamoDetalle
+import com.example.app_sibcap.modelo.PrestamosData
 import com.example.app_sibcap.modelo.ActualizarPerfilRequest
 import com.example.app_sibcap.modelo.PreferenciasAccesibilidadRequest
 import com.example.app_sibcap.modelo.PreferenciasAccesibilidadResponse
@@ -37,7 +40,9 @@ interface ApiService {
 
     //EndPoint para el detalle de un libro (Jhonatan)
     @GET("detalle_libro.php")
-    suspend fun obtenerDetalleLibro(@Query("id_libro") idLibro: Int): ApiResponse<dataDetalleLibro>
+    suspend fun obtenerDetalleLibro(
+        @Query("id_libro") idLibro: Int
+    ): ApiResponse<dataDetalleLibro>
 
     //EndPoint para consultar el perfil del lector (Alexa)
     @GET("perfil.php")
@@ -45,25 +50,37 @@ interface ApiService {
         @Header("Authorization") token: String
     ): PerfilResponse
 
-    // Actualizar información personal del lector
+    //EndPoint para consultar los préstamos (Hermelinda)
+    @GET("mis_prestamos.php")
+    suspend fun misPrestamos(
+        @Header("Authorization") token: String
+    ): ApiResponse<PrestamosData>
+
+    //EndPoint para el detalle de un préstamo específico (Hermelinda)
+    @GET("prestamo_detalle.php")
+    suspend fun prestamoDetalle(
+        @Header("Authorization") token: String,
+        @Query("id_prestamo") idPrestamo: Int
+    ): ApiResponse<PrestamoDetalle>
+
+    // Actualizar información personal del lector (Alexa)
     @POST("actualizar_perfil.php")
     suspend fun actualizarPerfil(
         @Header("Authorization") token: String,
         @Body datos: ActualizarPerfilRequest
     ): PerfilResponse
 
-    // Consultar preferencias de accesibilidad
+    // Consultar preferencias de accesibilidad (Alexa)
     @GET("preferencias.php")
     suspend fun obtenerPreferenciasAccesibilidad(
         @Header("Authorization") token: String
     ): PreferenciasAccesibilidadResponse
 
-    // Guardar preferencias de accesibilidad
+    // Guardar preferencias de accesibilidad (Alexa)
     @POST("preferencias.php")
     suspend fun guardarPreferenciasAccesibilidad(
         @Header("Authorization") token: String,
         @Body datos: PreferenciasAccesibilidadRequest
     ): PreferenciasAccesibilidadResponse
-
 
 }

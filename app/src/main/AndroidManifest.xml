@@ -14,21 +14,23 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.App_SIBCAP">
+
         <activity
             android:name=".vista.LoginActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
         <!-- vista que se debe abrir es el BienvenidaActivity -->
         <activity
             android:name=".vista.MainActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".vista.RegistroActivity"
             android:exported="false"
@@ -44,25 +46,41 @@
         <activity
             android:name=".vista.BienvenidaActivity"
             android:exported="false" />
+
         <activity
             android:name=".vista.CatalogoActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".vista.DetalleLibroActivity"
             android:exported="false" />
+
+        <!-- Alexa: Opciones de cuenta, edición y accesibilidad -->
         <activity
             android:name=".vista.OpcionesCuentaActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".vista.EditarPerfilActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".vista.AccesibilidadActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Hermelinda: Mis préstamos y detalle -->
+        <activity
+            android:name=".vista.PrestamosActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".vista.DetallePrestamoActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
