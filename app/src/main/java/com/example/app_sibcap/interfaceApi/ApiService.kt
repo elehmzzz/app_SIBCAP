@@ -9,6 +9,8 @@ import com.example.app_sibcap.modelo.dataDetalleLibro
 import com.example.app_sibcap.modelo.dataLibros
 import com.example.app_sibcap.modelo.PerfilResponse
 import com.example.app_sibcap.modelo.ActualizarPerfilRequest
+import com.example.app_sibcap.modelo.PreferenciasAccesibilidadRequest
+import com.example.app_sibcap.modelo.PreferenciasAccesibilidadResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -49,4 +51,19 @@ interface ApiService {
         @Header("Authorization") token: String,
         @Body datos: ActualizarPerfilRequest
     ): PerfilResponse
+
+    // Consultar preferencias de accesibilidad
+    @GET("preferencias.php")
+    suspend fun obtenerPreferenciasAccesibilidad(
+        @Header("Authorization") token: String
+    ): PreferenciasAccesibilidadResponse
+
+    // Guardar preferencias de accesibilidad
+    @POST("preferencias.php")
+    suspend fun guardarPreferenciasAccesibilidad(
+        @Header("Authorization") token: String,
+        @Body datos: PreferenciasAccesibilidadRequest
+    ): PreferenciasAccesibilidadResponse
+
+
 }

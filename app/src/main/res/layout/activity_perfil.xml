@@ -2,6 +2,7 @@
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -48,39 +49,45 @@
             android:textColor="@color/lector_texto_secundario" />
 
         <!-- Resumen de cuenta -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="40dp"
-            android:background="@color/lector_tarjeta"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
+            <!-- Resumen de cuenta -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Valeria López"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:textColor="@color/lector_texto_principal" />
+                android:layout_marginTop="40dp"
+                android:background="@color/lector_tarjeta"
+                android:orientation="vertical"
+                android:padding="16dp">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Lector"
-                android:textSize="14sp"
-                android:textColor="@color/lector_texto_secundario" />
+                <TextView
+                    android:id="@+id/txtNombreCompleto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="—"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/lector_texto_principal" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Cuenta activa"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:textColor="#1976D2" />
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/txtRolCuenta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Lector"
+                    android:textSize="14sp"
+                    android:textColor="@color/lector_texto_secundario" />
+
+                <TextView
+                    android:id="@+id/txtEstadoCuenta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Estado sin verificar"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/lector_texto_secundario" />
+
+            </LinearLayout>
+
 
         <!-- Sección de datos -->
         <TextView
@@ -123,19 +130,20 @@
             layout="@layout/item_dato_perfil"
             android:id="@+id/datoTelefono" />
 
-        <!-- Botón -->
-        <Button
-            android:id="@+id/btnOpcionesCuenta"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/lector_boton_primario"
-            android:backgroundTint="@null"
-            android:text="Opciones de cuenta ›"
-            android:textAllCaps="false"
-            android:textColor="@color/lector_texto_boton_primario"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            <!-- Botón -->
+            <Button
+                android:id="@+id/btnOpcionesCuenta"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/lector_boton_primario"
+                android:backgroundTint="@null"
+                app:backgroundTint="@color/lector_boton_primario"
+                android:text="Opciones de cuenta ›"
+                android:textAllCaps="false"
+                android:textColor="@color/lector_texto_boton_primario"
+                android:textSize="15sp"
+                android:textStyle="bold" />
 
         </LinearLayout>
 

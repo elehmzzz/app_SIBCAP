@@ -61,4 +61,14 @@ class OpcionesCuentaActivity : AppCompatActivity() {
         val intent = Intent(this, EditarPerfilActivity::class.java)
         startActivity(intent)
     }
+
+    fun abrirAccesibilidad() {
+
+        val intent = Intent(
+            this,
+            AccesibilidadActivity::class.java
+        )
+
+        startActivity(intent)
+    }
 }

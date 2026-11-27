@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/lector_fondo"
+    android:orientation="vertical"
+    tools:context=".vista.AccesibilidadActivity">
+
+    <!-- Encabezado reutilizable -->
+
+    <include
+        android:id="@+id/encabezado"
+        layout="@layout/layout_encabezado_regresar" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="22dp"
+            android:paddingTop="70dp"
+            android:paddingEnd="22dp"
+            android:paddingBottom="64dp">
+
+            <!-- Título -->
+
+            <TextView
+                android:id="@+id/txtTituloAccesibilidad"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Accesibilidad"
+                android:textColor="@color/texto_negro"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <!-- Descripción -->
+
+            <TextView
+                android:id="@+id/txtDescripcionAccesibilidad"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:text="Personaliza la lectura y navegación de SIBCAP. Los ajustes se aplicarán al confirmar."
+                android:textColor="@color/texto_hint"
+                android:textSize="14sp" />
+
+            <!-- Opción: texto y botones grandes -->
+
+            <LinearLayout
+                android:id="@+id/contenedorTextoGrande"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="100dp"
+                android:layout_marginTop="48dp"
+                android:background="@drawable/bg_opcion_accesibilidad"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="15dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Texto grande y botones grandes"
+                        android:textColor="@color/texto_negro"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Mayor tamaño para botones y texto"
+                        android:textColor="@color/texto_hint"
+                        android:textSize="13sp" />
+
+                </LinearLayout>
+
+                <CheckBox
+                    android:id="@+id/chkTextoGrande"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="8dp"
+                    android:button="@null"
+                    android:background="@null"
+                    android:foreground="@drawable/bg_check_accesibilidad"
+                    android:foregroundGravity="center"
+                    android:contentDescription="Texto grande y botones grandes" />
+
+            </LinearLayout>
+
+            <!-- Opción: alto contraste -->
+
+            <LinearLayout
+                android:id="@+id/contenedorAltoContraste"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="100dp"
+                android:layout_marginTop="17dp"
+                android:background="@drawable/bg_opcion_accesibilidad"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="15dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Alto contraste"
+                        android:textColor="@color/texto_negro"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Mayor visibilidad de textos y botones"
+                        android:textColor="@color/texto_hint"
+                        android:textSize="13sp" />
+
+                </LinearLayout>
+
+                <CheckBox
+                    android:id="@+id/chkAltoContraste"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="8dp"
+                    android:button="@null"
+                    android:background="@null"
+                    android:foreground="@drawable/bg_check_accesibilidad"
+                    android:foregroundGravity="center"
+                    android:contentDescription="Alto contraste" />
+
+            </LinearLayout>
+
+            <!-- Espacio flexible -->
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:minHeight="48dp" />
+
+            <!-- Botón aplicar cambios -->
+
+            <Button
+                android:id="@+id/btnAplicarCambios"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:background="@drawable/lector_boton_primario"
+                app:backgroundTint="@color/lector_boton_primario"
+                android:text="Aplicar cambios"
+                android:textAllCaps="false"
+                android:textColor="@color/lector_texto_boton_primario"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <!-- Botón volver al perfil -->
+
+            <Button
+                android:id="@+id/btnVolverPerfil"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_boton_secundario_accesibilidad"
+                app:backgroundTint="@null"
+                android:backgroundTint="@null"
+                android:stateListAnimator="@null"
+                android:elevation="0dp"
+                android:text="Volver a mi perfil"
+                android:textAllCaps="false"
+                android:textColor="@color/lector_primario"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+    </androidx.core.widget.NestedScrollView>
+
+</LinearLayout>

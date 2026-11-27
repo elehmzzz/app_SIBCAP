@@ -21,6 +21,9 @@ class PerfilActivity : AppCompatActivity() {
     private lateinit var datoUsuario: View
     private lateinit var datoTelefono: View
     private lateinit var btnOpcionesCuenta: Button
+    private lateinit var txtNombreCompleto: TextView
+    private lateinit var txtRolCuenta: TextView
+    private lateinit var txtEstadoCuenta: TextView
     // PRESENTADOR
     private lateinit var presenter: clsPerfilPresenter
 
@@ -35,6 +38,7 @@ class PerfilActivity : AppCompatActivity() {
 
         // Inicializar componentes y presentador
         inicializarComponentes()
+        inicializarDatosPerfil()
         presenter = clsPerfilPresenter(this)
 
         // Navegación hacia Opciones de cuenta
@@ -54,17 +58,25 @@ class PerfilActivity : AppCompatActivity() {
         datoUsuario = findViewById(R.id.datoUsuario)
         datoTelefono = findViewById(R.id.datoTelefono)
         btnOpcionesCuenta = findViewById(R.id.btnOpcionesCuenta)
+        txtNombreCompleto = findViewById(R.id.txtNombreCompleto)
+        txtRolCuenta = findViewById(R.id.txtRolCuenta)
+        txtEstadoCuenta = findViewById(R.id.txtEstadoCuenta)
     }
 
 
-    private fun mostrarDatosEjemplo() {
+    private fun inicializarDatosPerfil() {
 
-        configurarDato(datoNombre, "Nombre(s)", "Valeria")
-        configurarDato(datoApellidoPaterno, "Apellido paterno", "López")
-        configurarDato(datoApellidoMaterno, "Apellido materno", "García")
-        configurarDato(datoCorreo, "Correo electrónico", "valeria@ejemplo.mx")
-        configurarDato(datoUsuario, "Usuario", "valeria.lopez")
-        configurarDato(datoTelefono, "Teléfono", "771 000 0000")
+        configurarDato(datoNombre, "Nombre(s)", "—")
+
+        configurarDato(datoApellidoPaterno, "Apellido paterno", "—")
+
+        configurarDato(datoApellidoMaterno, "Apellido materno", "—")
+
+        configurarDato(datoCorreo, "Correo electrónico", "—")
+
+        configurarDato(datoUsuario, "Usuario", "—")
+
+        configurarDato(datoTelefono, "Teléfono", "—")
     }
 
     private fun configurarDato(
@@ -97,14 +109,25 @@ class PerfilActivity : AppCompatActivity() {
     }
 
     fun mostrarPerfil(datos: DatosPerfil) {
-        configurarDato(datoNombre, "Nombres", datos.nombres)
-        configurarDato(datoApellidoPaterno, "Apellido paterno", datos.apellidoPaterno)
-        configurarDato(datoApellidoMaterno, "Apellido materno", datos.apellidoMaterno ?: "")
-        configurarDato(datoCorreo, "Correo", datos.correo)
-        configurarDato(datoUsuario, "Nombre de usuario", datos.nombreUsuario)
-        configurarDato(datoTelefono, "Teléfono", datos.telefono ?: "")
-    }
 
+        // Mostrar el nombre completo del lector
+        txtNombreCompleto.text = listOfNotNull(
+            datos.nombres,
+            datos.apellidoPaterno,
+            datos.apellidoMaterno
+        ).filter { it.isNotBlank() }
+            .joinToString(" ")
+
+        txtRolCuenta.text = "Lector"
+
+        // Mostrar los datos personales
+        configurarDato(datoNombre, "Nombre(s)", datos.nombres)
+        configurarDato(datoApellidoPaterno, "Apellido paterno", datos.apellidoPaterno)
+        configurarDato(datoApellidoMaterno, "Apellido materno", datos.apellidoMaterno ?: "—")
+        configurarDato(datoCorreo, "Correo electrónico", datos.correo)
+        configurarDato(datoUsuario, "Usuario", datos.nombreUsuario)
+        configurarDato(datoTelefono, "Teléfono", datos.telefono ?: "—")
+    }
     fun mostrarError(mensaje: String) {
         Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
     }

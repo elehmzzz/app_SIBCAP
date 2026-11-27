@@ -15,7 +15,7 @@ class clsOpcionesCuentaPresenter(
     }
 
     fun abrirAccesibilidad() {
-
+        vista.abrirAccesibilidad()
     }
 
     fun cerrarSesion() {
