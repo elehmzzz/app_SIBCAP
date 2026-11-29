@@ -17,10 +17,15 @@
         android:id="@+id/encabezado"
         layout="@layout/layout_encabezado_regresar" />
 
-    <androidx.core.widget.NestedScrollView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_weight="1">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollEditarPerfil"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:fillViewport="true">
 
         <LinearLayout
@@ -189,4 +194,14 @@
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+        <!-- Componente reutilizable de carga y error -->
+        <com.example.app_sibcap.vista.EstadoView
+            android:id="@+id/estadoView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+    </FrameLayout>
+
 </LinearLayout>

@@ -15,12 +15,19 @@
         android:id="@+id/encabezado"
         layout="@layout/layout_encabezado" />
 
-    <!-- Contenido desplazable -->
-    <androidx.core.widget.NestedScrollView
+    <!-- Contenedor de contenido y estados -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_weight="1">
+
+    <!-- Contenido desplazable -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollPerfil"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:fillViewport="true">
+
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -51,12 +58,14 @@
         <!-- Resumen de cuenta -->
             <!-- Resumen de cuenta -->
             <LinearLayout
+                android:id="@+id/contenedorResumenCuenta"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="40dp"
                 android:background="@color/lector_tarjeta"
                 android:orientation="vertical"
                 android:padding="16dp">
+
 
                 <TextView
                     android:id="@+id/txtNombreCompleto"
@@ -147,7 +156,19 @@
 
         </LinearLayout>
 
+
     </androidx.core.widget.NestedScrollView>
+
+        <!-- Componente compartido de carga y error -->
+        <com.example.app_sibcap.vista.EstadoView
+            android:id="@+id/estadoView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+    </FrameLayout>
+
+    <!-- Barra de navegación compartida -->
+
 
     <!-- Barra de navegación compartida -->
     <include

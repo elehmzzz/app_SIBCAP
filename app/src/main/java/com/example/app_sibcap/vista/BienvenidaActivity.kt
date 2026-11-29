@@ -41,6 +41,7 @@ class BienvenidaActivity : AppCompatActivity() {
     private lateinit var txtOmitir: TextView
 
     private var reproductorAudio: MediaPlayer? = null
+    private var modoReproduccion = false
 
     //creamos nuestro objeto presentador
     private lateinit var presentador: clsBienvenidaPresenter
@@ -73,8 +74,17 @@ class BienvenidaActivity : AppCompatActivity() {
         btnIrCatalogo.setOnClickListener(this::ejecutarIrCatalogo)
         txtOmitir.setOnClickListener(this::ejecutarIrCatalogo)
 
-        // Recuperar el nombre enviado desde el Login
-        presentador.iniciar(intent.getStringExtra("NOMBRE_USUARIO"), intent.getStringExtra("USUARIO"))
+        // Identificar el modo de bienvenida
+        modoReproduccion = intent.getBooleanExtra("MODO_REPRODUCCION", false)
+
+        if (modoReproduccion) {
+            btnIrCatalogo.text = "Volver a opciones de cuenta"
+            txtOmitir.visibility = View.GONE
+        }
+
+        // Recuperar los datos enviados
+        presentador.iniciar(intent.getStringExtra("NOMBRE_USUARIO"), intent.getStringExtra("USUARIO"), modoReproduccion)
+
     }//cierra el oncreate
 
     fun ejecutarVideo(v: View) {

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/contenedorDialogoConfirmarAccesibilidad"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_dialogo_lector"
@@ -11,7 +12,6 @@
     android:paddingBottom="36dp">
 
     <!-- Título -->
-
     <TextView
         android:id="@+id/txtTituloConfirmacionAccesibilidad"
         android:layout_width="match_parent"
@@ -22,7 +22,6 @@
         android:textStyle="bold" />
 
     <!-- Mensaje -->
-
     <TextView
         android:id="@+id/txtMensajeConfirmacionAccesibilidad"
         android:layout_width="match_parent"
@@ -33,7 +32,6 @@
         android:textSize="15sp" />
 
     <!-- Botones -->
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -42,6 +40,7 @@
 
         <Button
             android:id="@+id/btnCancelarAccesibilidad"
+            android:tag="accesibilidad_secundario"
             android:layout_width="0dp"
             android:layout_height="54dp"
             android:layout_marginEnd="12dp"
