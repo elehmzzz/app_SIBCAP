@@ -13,6 +13,9 @@ import android.widget.Button
 import android.widget.CompoundButton
 import android.widget.ImageView
 import android.widget.ProgressBar
+import android.widget.LinearLayout
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.widget.ImageViewCompat
@@ -33,6 +36,25 @@ object AccesibilidadHelper {
     private val tamanosOriginales = WeakHashMap<TextView, Float>()
     private val alturasOriginales = WeakHashMap<Button, Int>()
     private val minimosOriginales = WeakHashMap<Button, Int>()
+    private val minimosMultimediaOriginales = WeakHashMap<View, Int>()
+
+    // Dimensiones originales de los controles del catálogo
+    private data class DimensionesOriginales(
+        val ancho: Int,
+        val alto: Int,
+        val minimo: Int
+    )
+
+    private val dimensionesCatalogoOriginales = WeakHashMap<View, DimensionesOriginales>()
+
+    // Restricciones originales de las tarjetas
+    private val restriccionesLibrosOriginales = WeakHashMap<ConstraintLayout, ConstraintSet>()
+    private val lineasOriginales = WeakHashMap<TextView, Int>()
+
+    // Distribución original de las tarjetas de detalle del libro
+    private val orientacionesDetalleOriginales = WeakHashMap<LinearLayout, Int>()
+    private val parametrosDetalleOriginales = WeakHashMap<View, LinearLayout.LayoutParams>()
+    private val minimosDetalleOriginales = WeakHashMap<View, Int>()
 
     // Fondos y colores originales
     private data class FondoOriginal(
@@ -45,6 +67,7 @@ object AccesibilidadHelper {
     private val coloresTextoOriginales = WeakHashMap<TextView, ColorStateList>()
     private val coloresHintOriginales = WeakHashMap<EditText, ColorStateList>()
     private val tintesIconosOriginales = WeakHashMap<ImageView, ColorStateList?>()
+    private val tintesProgresoOriginales = WeakHashMap<ProgressBar, ColorStateList?>()
 
     // Identificar la sesión actual del lector
     private fun obtenerIdentificadorSesion(context: Context): String? {
@@ -91,6 +114,7 @@ object AccesibilidadHelper {
 
     private fun recorrerComponentes(vista: View, activo: Boolean) {
 
+        // Aumentar o restaurar el tamaño del texto
         if (vista is TextView) {
             val tamanoOriginal = tamanosOriginales.getOrPut(vista) { vista.textSize }
             val tamanoNuevo = if (activo) tamanoOriginal * FACTOR_TEXTO else tamanoOriginal
@@ -98,11 +122,21 @@ object AccesibilidadHelper {
             vista.setTextSize(TypedValue.COMPLEX_UNIT_PX, tamanoNuevo)
         }
 
+        // Adaptar la distribución de las tarjetas de libros
+        if (vista is ConstraintLayout && vista.id == R.id.contenedorTarjetaLibro) {
+            adaptarTarjetaLibro(vista, activo)
+        }
+
+        // Adaptar la distribución de categoría y disponibilidad
+        if (vista is LinearLayout && vista.id == R.id.contenedorDatosDetalleLibro) {
+            adaptarDatosDetalleLibro(vista, activo)
+        }
+
         // Excluir CheckBox y otros CompoundButton
         if (vista is Button && vista !is CompoundButton) {
 
             val minimoOriginal = minimosOriginales.getOrPut(vista) { vista.minimumHeight }
-            val minimoAccesible = (58 * vista.resources.displayMetrics.density).roundToInt()
+            val minimoAccesible = convertirDp(vista, 58)
             val parametros = vista.layoutParams
 
             if (parametros != null) {
@@ -124,9 +158,168 @@ object AccesibilidadHelper {
             }
         }
 
+        // Ampliar los controles multimedia de Bienvenida
+        if (vista.id == R.id.layoutAudio || vista.id == R.id.txtOmitir) {
+
+            val minimoOriginal = minimosMultimediaOriginales.getOrPut(vista) { vista.minimumHeight }
+
+            vista.minimumHeight = if (activo) {
+                (minimoOriginal * FACTOR_BOTON).roundToInt()
+            } else {
+                minimoOriginal
+            }
+        }
+
+        // Ampliar los controles de Catálogo
+        when (vista.id) {
+            R.id.contenedorBuscadorCatalogo,
+            R.id.contenedorCategoriasCatalogo,
+            R.id.btnBuscar -> adaptarControlCatalogo(vista, activo)
+        }
+
+        // Recorrer los componentes hijos
         if (vista is ViewGroup) {
             for (i in 0 until vista.childCount) {
                 recorrerComponentes(vista.getChildAt(i), activo)
+            }
+        }
+    }
+
+    // Ampliar buscador, selector de categorías y botón de búsqueda
+    private fun adaptarControlCatalogo(vista: View, activo: Boolean) {
+
+        val parametros = vista.layoutParams ?: return
+
+        val original = dimensionesCatalogoOriginales.getOrPut(vista) {
+            DimensionesOriginales(parametros.width, parametros.height, vista.minimumHeight)
+        }
+
+        parametros.height = if (activo && original.alto > 0) {
+            (original.alto * FACTOR_BOTON).roundToInt()
+        } else {
+            original.alto
+        }
+
+        parametros.width = if (activo && vista.id == R.id.btnBuscar && original.ancho > 0) {
+            (original.ancho * FACTOR_BOTON).roundToInt()
+        } else {
+            original.ancho
+        }
+
+        vista.minimumHeight = if (activo) {
+            (original.minimo * FACTOR_BOTON).roundToInt()
+        } else {
+            original.minimo
+        }
+
+        vista.layoutParams = parametros
+    }
+
+    // Adaptar la distribución de cada tarjeta del catálogo
+    private fun adaptarTarjetaLibro(tarjeta: ConstraintLayout, activo: Boolean) {
+
+        val titulo = tarjeta.findViewById<TextView>(R.id.txtTitulo)
+        val autor = tarjeta.findViewById<TextView>(R.id.txtAutor)
+        val categoria = tarjeta.findViewById<TextView>(R.id.txtCategoria)
+        val boton = tarjeta.findViewById<Button>(R.id.btnVerDetalles)
+
+        val original = restriccionesLibrosOriginales.getOrPut(tarjeta) {
+            ConstraintSet().apply { clone(tarjeta) }
+        }
+
+        // Guardar las alturas antes de modificar las restricciones
+        alturasOriginales.getOrPut(boton) { boton.layoutParams.height }
+
+        val lineasTitulo = lineasOriginales.getOrPut(titulo) { titulo.maxLines }
+        val lineasAutor = lineasOriginales.getOrPut(autor) { autor.maxLines }
+        val lineasCategoria = lineasOriginales.getOrPut(categoria) { categoria.maxLines }
+
+        if (activo) {
+
+            val restricciones = ConstraintSet()
+            restricciones.clone(original)
+
+            // Permitir que los textos ocupen varias líneas
+            titulo.maxLines = Int.MAX_VALUE
+            autor.maxLines = Int.MAX_VALUE
+            categoria.maxLines = Int.MAX_VALUE
+
+            // Colocar la categoría debajo del autor
+            restricciones.clear(R.id.txtCategoria, ConstraintSet.TOP)
+            restricciones.clear(R.id.txtCategoria, ConstraintSet.BOTTOM)
+            restricciones.clear(R.id.txtCategoria, ConstraintSet.START)
+            restricciones.clear(R.id.txtCategoria, ConstraintSet.END)
+
+            restricciones.connect(R.id.txtCategoria, ConstraintSet.TOP, R.id.txtAutor, ConstraintSet.BOTTOM, convertirDp(tarjeta, 8))
+            restricciones.connect(R.id.txtCategoria, ConstraintSet.START, R.id.txtTitulo, ConstraintSet.START)
+            restricciones.connect(R.id.txtCategoria, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+
+            restricciones.constrainWidth(R.id.txtCategoria, ConstraintSet.MATCH_CONSTRAINT)
+
+            // Colocar el botón debajo de la categoría
+            restricciones.clear(R.id.btnVerDetalles, ConstraintSet.TOP)
+            restricciones.clear(R.id.btnVerDetalles, ConstraintSet.START)
+
+            restricciones.connect(R.id.btnVerDetalles, ConstraintSet.TOP, R.id.txtCategoria, ConstraintSet.BOTTOM, convertirDp(tarjeta, 12))
+            restricciones.connect(R.id.btnVerDetalles, ConstraintSet.START, R.id.txtTitulo, ConstraintSet.START)
+            restricciones.connect(R.id.btnVerDetalles, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+
+            restricciones.constrainWidth(R.id.btnVerDetalles, ConstraintSet.MATCH_CONSTRAINT)
+
+            restricciones.applyTo(tarjeta)
+
+        } else {
+
+            // Recuperar la distribución original
+            original.applyTo(tarjeta)
+
+            titulo.maxLines = lineasTitulo
+            autor.maxLines = lineasAutor
+            categoria.maxLines = lineasCategoria
+        }
+    }
+
+    // Adaptar las tarjetas de categoría y disponibilidad del detalle
+    private fun adaptarDatosDetalleLibro(contenedor: LinearLayout, activo: Boolean) {
+
+        val orientacionOriginal = orientacionesDetalleOriginales.getOrPut(contenedor) { contenedor.orientation }
+
+        contenedor.orientation = if (activo) LinearLayout.VERTICAL else orientacionOriginal
+
+        for (i in 0 until contenedor.childCount) {
+
+            val tarjeta = contenedor.getChildAt(i)
+
+            if (tarjeta.id != R.id.contenedorDetalleCategoria && tarjeta.id != R.id.contenedorDetalleDisponibles) continue
+
+            val parametros = tarjeta.layoutParams as? LinearLayout.LayoutParams ?: continue
+
+            val original = parametrosDetalleOriginales.getOrPut(tarjeta) {
+                LinearLayout.LayoutParams(parametros)
+            }
+
+            val minimoOriginal = minimosDetalleOriginales.getOrPut(tarjeta) { tarjeta.minimumHeight }
+
+            if (activo) {
+
+                val nuevos = LinearLayout.LayoutParams(original)
+
+                nuevos.width = ViewGroup.LayoutParams.MATCH_PARENT
+                nuevos.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                nuevos.weight = 0f
+
+                nuevos.setMargins(0, if (i == 0) 0 else convertirDp(tarjeta, 12), 0, 0)
+                nuevos.marginStart = 0
+                nuevos.marginEnd = 0
+
+                tarjeta.layoutParams = nuevos
+                tarjeta.minimumHeight = (minimoOriginal * FACTOR_BOTON).roundToInt()
+
+            } else {
+
+                // Recuperar ancho, peso, márgenes y altura originales
+                tarjeta.layoutParams = LinearLayout.LayoutParams(original)
+                tarjeta.minimumHeight = minimoOriginal
             }
         }
     }
@@ -157,7 +350,7 @@ object AccesibilidadHelper {
                     R.id.navegacion -> cambiarFondoColor(vista, R.color.contraste_navegacion)
                     R.id.contenedorResumenCuenta -> cambiarFondoColor(vista, R.color.contraste_tarjeta)
 
-                    // Tarjetas
+                    // Tarjetas de perfil, accesibilidad, bienvenida, catálogo y detalle
                     R.id.datoNombre,
                     R.id.datoApellidoPaterno,
                     R.id.datoApellidoMaterno,
@@ -165,8 +358,20 @@ object AccesibilidadHelper {
                     R.id.datoUsuario,
                     R.id.datoTelefono,
                     R.id.contenedorTextoGrande,
-                    R.id.contenedorAltoContraste ->
+                    R.id.contenedorAltoContraste,
+                    R.id.frameVideo,
+                    R.id.layoutAudio,
+                    R.id.contenedorTarjetaLibro,
+                    R.id.contenedorDetalleCategoria,
+                    R.id.contenedorDetalleDisponibles,
+                    R.id.contenedorDetalleIsbn ->
                         cambiarFondoDrawable(vista, R.drawable.bg_contraste_tarjeta_dato)
+
+                    // Botones Material
+                    R.id.btnIrCatalogo,
+                    R.id.btnVerMas,
+                    R.id.btnVerDetalles ->
+                        cambiarTinteBotonMaterial(vista, true)
 
                     // Botones primarios
                     R.id.btnOpcionesCuenta,
@@ -183,10 +388,12 @@ object AccesibilidadHelper {
                     R.id.estadoBoton ->
                         cambiarFondoDrawable(vista, R.drawable.bg_contraste_boton_primario)
 
-                    // Campos de edición
+                    // Campos de edición y controles de catálogo
                     R.id.edtUsuario,
                     R.id.edtCorreo,
-                    R.id.edtTelefono ->
+                    R.id.edtTelefono,
+                    R.id.contenedorBuscadorCatalogo,
+                    R.id.contenedorCategoriasCatalogo ->
                         cambiarFondoDrawable(vista, R.drawable.bg_contraste_campo_texto)
 
                     // Botón cancelar
@@ -223,8 +430,8 @@ object AccesibilidadHelper {
                 vista.setHintTextColor(obtenerColor(vista, R.color.contraste_texto_secundario))
             }
 
-            // Iconos
-            if (vista is ImageView && (perteneceANavegacion(vista) || vista.id == R.id.btnEncabezadoRegresar)) {
+            // Iconos de navegación, bienvenida y catálogo
+            if (vista is ImageView && esIconoAccesible(vista)) {
 
                 if (!tintesIconosOriginales.containsKey(vista)) {
                     tintesIconosOriginales[vista] = ImageViewCompat.getImageTintList(vista)
@@ -238,9 +445,14 @@ object AccesibilidadHelper {
             // Restaurar fondo original
             restaurarFondo(vista)
 
+            // Restaurar botones Material
+            if (esBotonMaterialAccesible(vista)) {
+                cambiarTinteBotonMaterial(vista, false)
+            }
+
             // Restaurar textos
             if (vista is TextView) {
-                coloresTextoOriginales[vista]?.let { vista.setTextColor(it) }
+                coloresTextoOriginales.remove(vista)?.let { vista.setTextColor(it) }
             }
 
             // Restaurar hints
@@ -250,18 +462,31 @@ object AccesibilidadHelper {
 
             // Restaurar iconos
             if (vista is ImageView && tintesIconosOriginales.containsKey(vista)) {
-                ImageViewCompat.setImageTintList(vista, tintesIconosOriginales[vista])
+                ImageViewCompat.setImageTintList(vista, tintesIconosOriginales.remove(vista))
+            }
+        }
+
+        // Indicadores de carga de Bienvenida, Catálogo y Detalle
+        if (vista is ProgressBar && (vista.id == R.id.pbVideo || vista.id == R.id.pbAudio || vista.id == R.id.pbCatalogo || vista.id == R.id.pbDetalle)) {
+
+            if (activo) {
+
+                if (!tintesProgresoOriginales.containsKey(vista)) {
+                    tintesProgresoOriginales[vista] = vista.indeterminateTintList
+                }
+
+                vista.indeterminateTintList = ColorStateList.valueOf(obtenerColor(vista, R.color.contraste_icono))
+
+            } else if (tintesProgresoOriginales.containsKey(vista)) {
+
+                vista.indeterminateTintList = tintesProgresoOriginales.remove(vista)
             }
         }
 
         // CheckBox personalizados de accesibilidad
         if (vista is CompoundButton && (vista.id == R.id.chkTextoGrande || vista.id == R.id.chkAltoContraste)) {
 
-            val recurso = if (activo) {
-                R.drawable.bg_contraste_check
-            } else {
-                R.drawable.bg_check_accesibilidad
-            }
+            val recurso = if (activo) R.drawable.bg_contraste_check else R.drawable.bg_check_accesibilidad
 
             vista.foreground = ContextCompat.getDrawable(vista.context, recurso)?.mutate()
             vista.refreshDrawableState()
@@ -283,7 +508,7 @@ object AccesibilidadHelper {
 
         val colorNuevo = when {
 
-            // Botones secundarios identificados mediante etiquetas
+            // Botones secundarios
             vista.tag == "accesibilidad_secundario" ->
                 R.color.contraste_texto_boton_secundario
 
@@ -299,6 +524,9 @@ object AccesibilidadHelper {
                     vista.id == R.id.btnVolverPerfil ||
                     vista.id == R.id.btnAplicarCambios ||
                     vista.id == R.id.btnConfirmarAccesibilidad ||
+                    vista.id == R.id.btnIrCatalogo ||
+                    vista.id == R.id.btnVerMas ||
+                    vista.id == R.id.btnVerDetalles ||
                     vista.id == R.id.estadoBoton ->
                 R.color.contraste_texto_boton_primario
 
@@ -310,6 +538,21 @@ object AccesibilidadHelper {
             vista is EditText ->
                 R.color.contraste_texto_principal
 
+            // Textos multimedia de Bienvenida
+            vista.id == R.id.txtSaludo ||
+                    vista.id == R.id.txtVideo ||
+                    vista.id == R.id.txtAudio ||
+                    vista.id == R.id.txtOmitir ->
+                R.color.contraste_texto_principal
+
+            // Categoría de las tarjetas del catálogo
+            vista.id == R.id.txtCategoria ->
+                R.color.contraste_texto_principal
+
+            // Número de ejemplares disponibles
+            vista.id == R.id.txtDetalleDisponibles ->
+                R.color.contraste_texto_principal
+
             // Estados de carga y error
             vista.id == R.id.estadoTitulo ->
                 R.color.contraste_texto_principal
@@ -319,12 +562,15 @@ object AccesibilidadHelper {
 
             // Textos secundarios
             colorOriginal == obtenerColor(vista, R.color.lector_texto_secundario) ||
-                    colorOriginal == obtenerColor(vista, R.color.texto_hint) ->
+                    colorOriginal == obtenerColor(vista, R.color.texto_hint) ||
+                    colorOriginal == obtenerColor(vista, R.color.texto_secundario) ||
+                    colorOriginal == obtenerColor(vista, R.color.texto_etiqueta) ->
                 R.color.contraste_texto_secundario
 
             // Textos principales
             colorOriginal == obtenerColor(vista, R.color.lector_texto_principal) ||
-                    colorOriginal == obtenerColor(vista, R.color.texto_negro) ->
+                    colorOriginal == obtenerColor(vista, R.color.texto_negro) ||
+                    colorOriginal == obtenerColor(vista, R.color.texto_principal) ->
                 R.color.contraste_texto_principal
 
             else -> return
@@ -333,10 +579,54 @@ object AccesibilidadHelper {
         vista.setTextColor(obtenerColor(vista, colorNuevo))
     }
 
+    // Adaptar el color dinámico de los ejemplares disponibles
+    fun aplicarColorDisponibilidad(vista: TextView, disponible: Boolean) {
+
+        val color = when {
+            altoContrasteActivo(vista.context) -> R.color.contraste_texto_principal
+            disponible -> R.color.verde_oscuro
+            else -> R.color.rojo_no_disponible
+        }
+
+        vista.setTextColor(obtenerColor(vista, color))
+    }
+
+    // Identificar los iconos que deben cambiar de color
+    private fun esIconoAccesible(vista: ImageView): Boolean {
+
+        return perteneceANavegacion(vista) ||
+                vista.id == R.id.btnEncabezadoRegresar ||
+                vista.id == R.id.imgPlayBienvenida ||
+                vista.id == R.id.imgAudio ||
+                vista.id == R.id.btnBuscar ||
+                vista.id == R.id.imgFlechaCategorias
+    }
+
+    // Identificar los botones Material
+    private fun esBotonMaterialAccesible(vista: View): Boolean {
+
+        return vista.id == R.id.btnIrCatalogo ||
+                vista.id == R.id.btnVerMas ||
+                vista.id == R.id.btnVerDetalles
+    }
+
     // ==========================================
     // CONSERVAR Y RESTAURAR FONDOS
     // ==========================================
 
+    // Adaptar botones Material sin reemplazar su fondo
+    private fun cambiarTinteBotonMaterial(vista: View, activo: Boolean) {
+
+        val color = if (activo) {
+            R.color.contraste_boton_primario
+        } else {
+            R.color.verde_oscuro
+        }
+
+        ViewCompat.setBackgroundTintList(vista, ColorStateList.valueOf(obtenerColor(vista, color)))
+    }
+
+    // Guardar el fondo original
     private fun guardarFondoOriginal(vista: View) {
 
         if (fondosOriginales.containsKey(vista)) return
@@ -396,6 +686,10 @@ object AccesibilidadHelper {
 
     private fun obtenerColor(vista: View, color: Int): Int {
         return ContextCompat.getColor(vista.context, color)
+    }
+
+    private fun convertirDp(vista: View, dp: Int): Int {
+        return (dp * vista.resources.displayMetrics.density).roundToInt()
     }
 
     private fun perteneceANavegacion(vista: View): Boolean {

@@ -192,6 +192,11 @@ class BienvenidaActivity : AppCompatActivity() {
         reproductorAudio = null
     }
 
+    override fun onResume() {
+        super.onResume()
+        AccesibilidadHelper.aplicarPreferencias(findViewById<View>(R.id.main))
+    }
+
     override fun onPause() {
         super.onPause()
         if (videoBienvenida.isPlaying) videoBienvenida.pause()

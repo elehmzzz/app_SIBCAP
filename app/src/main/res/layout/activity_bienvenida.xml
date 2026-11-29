@@ -72,6 +72,7 @@
                     android:orientation="vertical">
 
                     <ImageView
+                        android:id="@+id/imgPlayBienvenida"
                         android:layout_width="64dp"
                         android:layout_height="64dp"
                         android:importantForAccessibility="no"
@@ -100,7 +101,9 @@
             <LinearLayout
                 android:id="@+id/layoutAudio"
                 android:layout_width="match_parent"
-                android:layout_height="80dp"
+                android:layout_height="wrap_content"
+                android:minHeight="80dp"
+                android:paddingVertical="12dp"
                 android:layout_marginTop="24dp"
                 android:background="@drawable/bg_campo_texto"
                 android:clickable="true"
@@ -158,7 +161,9 @@
             <TextView
                 android:id="@+id/txtOmitir"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:paddingVertical="8dp"
                 android:layout_marginTop="16dp"
                 android:background="?attr/selectableItemBackground"
                 android:gravity="center"
