@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/contenedorTarjetaPrestamo"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="24dp"
@@ -18,6 +19,7 @@
 
         <!-- Portada: se muestra la imagen (portada_url); si no hay o falla, queda la inicial del título -->
         <FrameLayout
+            android:id="@+id/contenedorPortadaPrestamo"
             android:layout_width="59dp"
             android:layout_height="96dp"
             android:layout_marginStart="6dp">
@@ -43,6 +45,7 @@
         </FrameLayout>
 
         <LinearLayout
+            android:id="@+id/contenedorInfoPrestamo"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="19dp"
@@ -84,6 +87,7 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/contenedorEstadoMulta"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="40dp"
@@ -100,11 +104,13 @@
             android:textStyle="bold" />
 
         <View
+            android:id="@+id/espaciadorEstadoMulta"
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />
 
         <LinearLayout
+            android:id="@+id/contenedorMultaPrestamo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="20dp"
