@@ -11,6 +11,7 @@ import com.bumptech.glide.Glide
 import com.example.app_sibcap.R
 import com.example.app_sibcap.modelo.Prestamo
 import com.example.app_sibcap.utils.Formato
+import com.example.app_sibcap.vista.AccesibilidadHelper
 
 class PrestamoAdapter(
     private var listaPrestamos: List<Prestamo>,
@@ -29,8 +30,7 @@ class PrestamoAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PrestamoViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_prestamo, parent, false)
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_prestamo, parent, false)
         return PrestamoViewHolder(view)
     }
 
@@ -41,6 +41,7 @@ class PrestamoAdapter(
 
         // Portada del libro (igual que en el Catálogo). Si no tiene, se ve la inicial de abajo
         val urlPortada = urlCompleta(prestamo.portadaUrl)
+
         if (urlPortada == null) {
             Glide.with(holder.itemView.context).clear(holder.imgPortada)
             holder.imgPortada.visibility = View.GONE
@@ -51,6 +52,7 @@ class PrestamoAdapter(
                 .centerCrop()
                 .into(holder.imgPortada) // si falla la carga, la imagen queda vacía y se ve la inicial
         }
+
         holder.tvTitulo.text = prestamo.titulo
         holder.tvAutor.text = prestamo.autor
         holder.tvFecha.text = Formato.fecha(prestamo.fechaDevolucion)
@@ -68,6 +70,9 @@ class PrestamoAdapter(
         val alTocar = View.OnClickListener { alVerDetalle(prestamo) }
         holder.btnVerDetalles.setOnClickListener(alTocar)
         holder.itemView.setOnClickListener(alTocar)
+
+        // Aplicar las preferencias de accesibilidad a cada tarjeta
+        AccesibilidadHelper.aplicarPreferencias(holder.itemView)
     }
 
     override fun getItemCount(): Int = listaPrestamos.size
@@ -75,9 +80,13 @@ class PrestamoAdapter(
     // Portada_URL puede venir como URL completa o como archivo dentro de upload/ del servidor
     private fun urlCompleta(valor: String?): String? {
         if (valor.isNullOrBlank()) return null
+
         val ruta = valor.trim()
+
         if (ruta.startsWith("http://") || ruta.startsWith("https://")) return ruta
+
         val relativa = ruta.removePrefix("/")
+
         return if (relativa.startsWith("upload/")) {
             URL_SERVIDOR + relativa
         } else {
@@ -91,6 +100,11 @@ class PrestamoAdapter(
 
     fun actualizarLista(nuevaLista: List<Prestamo>) {
         listaPrestamos = nuevaLista
+        notifyDataSetChanged()
+    }
+
+    // Actualizar las tarjetas cuando cambien las preferencias de accesibilidad
+    fun actualizarAccesibilidad() {
         notifyDataSetChanged()
     }
 }

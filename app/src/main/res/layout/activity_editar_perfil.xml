@@ -17,10 +17,15 @@
         android:id="@+id/encabezado"
         layout="@layout/layout_encabezado_regresar" />
 
-    <androidx.core.widget.NestedScrollView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_weight="1">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollEditarPerfil"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:fillViewport="true">
 
         <LinearLayout
@@ -90,7 +95,8 @@
                 android:text="Usuario"
                 android:textColor="@color/texto_negro"
                 android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                 />
 
             <EditText
                 android:id="@+id/edtUsuario"
@@ -103,7 +109,10 @@
                 android:maxLines="1"
                 android:textColor="@color/texto_negro"
                 android:textSize="15sp"
-                tools:text="valeria.lopez" />
+                tools:text="valeria.lopez"
+                android:hint="Nuevo nombre de usuario"
+                android:textColorHint="@color/texto_hint"
+                />
 
             <!-- Correo electrónico -->
             <TextView
@@ -114,7 +123,8 @@
                 android:text="Correo electrónico"
                 android:textColor="@color/texto_negro"
                 android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                />
 
             <EditText
                 android:id="@+id/edtCorreo"
@@ -127,7 +137,9 @@
                 android:maxLines="1"
                 android:textColor="@color/texto_negro"
                 android:textSize="15sp"
-                tools:text="valeria@ejemplo.mx" />
+                tools:text="valeria@ejemplo.mx"
+                android:hint="Nuevo correo electrónico"
+                android:textColorHint="@color/texto_hint"/>
 
             <!-- Teléfono -->
             <TextView
@@ -138,7 +150,8 @@
                 android:text="Teléfono"
                 android:textColor="@color/texto_negro"
                 android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                />
 
             <EditText
                 android:id="@+id/edtTelefono"
@@ -151,7 +164,9 @@
                 android:maxLines="1"
                 android:textColor="@color/texto_negro"
                 android:textSize="15sp"
-                tools:text="771 000 0000" />
+                tools:text="771 000 0000"
+                android:hint="Nuevo número de teléfono"
+                android:textColorHint="@color/texto_hint"/>
 
             <!-- Nota sobre contraseña -->
             <TextView
@@ -178,7 +193,15 @@
                 android:textStyle="bold" />
 
         </LinearLayout>
-
     </androidx.core.widget.NestedScrollView>
+
+        <!-- Componente reutilizable de carga y error -->
+        <com.example.app_sibcap.vista.EstadoView
+            android:id="@+id/estadoView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+    </FrameLayout>
 
 </LinearLayout>

@@ -8,7 +8,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import com.bumptech.glide.Glide
 import com.example.app_sibcap.R
 import com.example.app_sibcap.modelo.dataDetalleLibro
@@ -28,13 +27,17 @@ class DetalleLibroActivity : AppCompatActivity() {
     private lateinit var txtIsbn: TextView
     private lateinit var pbDetalle: ProgressBar
 
-    //creamos nuestro objeto presentador
+    // Conservar el estado de disponibilidad del libro
+    private var libroDisponible: Boolean? = null
+
+    // Creamos nuestro objeto presentador
     private lateinit var presentador: clsDetalleLibroPresenter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_detalle_libro)
+
         // Plantilla compartida: encabezado con flecha + barra inferior
         Plantilla.aplicarMargenes(this)
         Plantilla.configurarRegreso(this, "Detalles del libro")
@@ -59,16 +62,37 @@ class DetalleLibroActivity : AppCompatActivity() {
         txtTitulo.text = titulo
         txtAutor.text = autor
 
+        // Aplicar las preferencias antes de cargar el detalle
+        aplicarAccesibilidad()
+
         // Inicializar presentador y cargar el detalle
         presentador = clsDetalleLibroPresenter(this)
+
         if (id != 0) {
             presentador.cargarDetalle(id)
         } else {
             mostrarError("No se indicó qué libro mostrar.")
         }
-    }//cierra el oncreate
+    }
 
-    //Salidas
+    override fun onResume() {
+        super.onResume()
+
+        // Recuperar las preferencias actuales
+        aplicarAccesibilidad()
+    }
+
+    // Aplicar las preferencias de accesibilidad
+    private fun aplicarAccesibilidad() {
+        AccesibilidadHelper.aplicarPreferencias(findViewById<View>(R.id.main))
+
+        // Recuperar el color correspondiente a la disponibilidad
+        libroDisponible?.let {
+            AccesibilidadHelper.aplicarColorDisponibilidad(txtDisponibles, it)
+        }
+    }
+
+    // Salidas
     fun mostrarCargando(cargando: Boolean) {
         pbDetalle.visibility = if (cargando) View.VISIBLE else View.GONE
     }
@@ -80,11 +104,14 @@ class DetalleLibroActivity : AppCompatActivity() {
         txtDescripcion.text = libro.sinopsis ?: "Sin descripción."
         txtIsbn.text = isbn
 
-        // Disponibles en verde; si no hay ejemplares, el 0 en rojo
+        // Conservar la disponibilidad del libro
+        libroDisponible = libro.disponible
         txtDisponibles.text = libro.ejemplaresDisponibles.toString()
-        val color = if (libro.disponible) R.color.verde_oscuro else R.color.rojo_no_disponible
-        txtDisponibles.setTextColor(ContextCompat.getColor(this, color))
 
+        // Adaptar el color según la disponibilidad y el alto contraste
+        AccesibilidadHelper.aplicarColorDisponibilidad(txtDisponibles, libro.disponible)
+
+        // Cargar la portada sin alterar sus colores
         Glide.with(this)
             .load(libro.portadaUrl)
             .placeholder(android.R.drawable.ic_menu_gallery)

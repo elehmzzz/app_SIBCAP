@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
@@ -86,6 +85,23 @@
                 android:paddingStart="17dp"
                 android:paddingEnd="17dp"
                 android:text="Accesibilidad ›"
+                android:textAllCaps="false"
+                android:textColor="@color/lector_texto_boton_primario"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <!-- Video de bienvenida -->
+            <Button
+                android:id="@+id/btnVerBienvenida"
+                android:layout_width="match_parent"
+                android:layout_height="69dp"
+                android:layout_marginTop="28dp"
+                android:background="@drawable/lector_boton_primario"
+                app:backgroundTint="@color/lector_boton_primario"
+                android:gravity="start|center_vertical"
+                android:paddingStart="17dp"
+                android:paddingEnd="17dp"
+                android:text="Ver video de bienvenida ›"
                 android:textAllCaps="false"
                 android:textColor="@color/lector_texto_boton_primario"
                 android:textSize="16sp"

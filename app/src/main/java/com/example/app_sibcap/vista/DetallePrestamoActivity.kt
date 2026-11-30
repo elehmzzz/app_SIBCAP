@@ -3,9 +3,9 @@ package com.example.app_sibcap.vista
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.app_sibcap.R
@@ -15,7 +15,7 @@ import com.example.app_sibcap.presentador.DetallePrestamoContract
 import com.example.app_sibcap.presentador.DetallePrestamoPresenter
 import com.example.app_sibcap.utils.Formato
 
-// Una sola pantalla para préstamo con multa y sin multa (el bloque de multa es condicional)
+// Una sola pantalla para préstamo con multa y sin multa
 class DetallePrestamoActivity : AppCompatActivity(), DetallePrestamoContract.View {
 
     private lateinit var presentador: DetallePrestamoContract.Presenter
@@ -35,9 +35,17 @@ class DetallePrestamoActivity : AppCompatActivity(), DetallePrestamoContract.Vie
     private lateinit var tvAutor: TextView
     private lateinit var tvIsbn: TextView
 
+    // Información necesaria para restaurar los colores dinámicos
+    private var detalleActual: PrestamoDetalle? = null
+    private var estadoEsError = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContentView(R.layout.activity_detalle_prestamo)
+
+        Plantilla.aplicarMargenes(this)
+        Plantilla.configurarRegreso(this, "Detalles del préstamo")
 
         estadoView = findViewById(R.id.estadoView)
         tvSubtitulo = findViewById(R.id.tvSubtitulo)
@@ -54,9 +62,9 @@ class DetallePrestamoActivity : AppCompatActivity(), DetallePrestamoContract.Vie
         tvLibro = findViewById(R.id.tvLibro)
         tvAutor = findViewById(R.id.tvAutor)
         tvIsbn = findViewById(R.id.tvIsbn)
-        findViewById<ImageButton>(R.id.btnVolver).setOnClickListener { finish() }
 
         val idPrestamo = intent.getIntExtra("id_prestamo", -1)
+
         if (idPrestamo <= 0) {
             Toast.makeText(this, "Préstamo inválido.", Toast.LENGTH_SHORT).show()
             finish()
@@ -64,7 +72,50 @@ class DetallePrestamoActivity : AppCompatActivity(), DetallePrestamoContract.Vie
         }
 
         presentador = DetallePrestamoPresenter(this, SesionManager(this))
+
+        aplicarAccesibilidad()
+
         presentador.cargarDetalle(idPrestamo)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        aplicarAccesibilidad()
+    }
+
+    // Aplicar las preferencias del lector
+    private fun aplicarAccesibilidad() {
+        AccesibilidadHelper.aplicarPreferencias(findViewById(R.id.main))
+
+        detalleActual?.let { aplicarColoresDetalle(it) }
+
+        if (estadoView.visibility == View.VISIBLE) {
+            AccesibilidadHelper.aplicarContrasteEstado(estadoView, estadoEsError)
+        }
+    }
+
+    // Adaptar los colores que dependen del estado del préstamo
+    private fun aplicarColoresDetalle(detalle: PrestamoDetalle) {
+        val contraste = AccesibilidadHelper.altoContrasteActivo(this)
+        val activoATiempo = detalle.idEstatus == 1 && !detalle.vencido
+        val esAviso = detalle.vencido || detalle.idEstatus == 3
+
+        val fondoEstado = when {
+            contraste -> R.drawable.bg_contraste_tarjeta_dato
+            esAviso -> R.drawable.bg_chip_vencido
+            else -> R.drawable.bg_chip_vigente
+        }
+
+        tarjetaEstado.setBackgroundResource(fondoEstado)
+
+        val colorDias = when {
+            contraste -> R.color.contraste_texto_principal
+            activoATiempo -> R.color.sib_primario
+            detalle.diasRetraso > 0 -> R.color.sib_multa
+            else -> R.color.sib_primario
+        }
+
+        tvDias.setTextColor(ContextCompat.getColor(this, colorDias))
     }
 
     override fun onDestroy() {
@@ -73,8 +124,14 @@ class DetallePrestamoActivity : AppCompatActivity(), DetallePrestamoContract.Vie
     }
 
     // ---------- DetallePrestamoContract.View ----------
+
     override fun mostrarCarga() {
+        estadoEsError = false
+
         estadoView.mostrarCarga("Cargando préstamo", "Estamos consultando los datos. Espera un momento.")
+
+        AccesibilidadHelper.aplicarPreferencias(estadoView)
+        AccesibilidadHelper.aplicarContrasteEstado(estadoView)
     }
 
     override fun ocultarCarga() {
@@ -82,40 +139,46 @@ class DetallePrestamoActivity : AppCompatActivity(), DetallePrestamoContract.Vie
     }
 
     override fun mostrarError(mensaje: String, sinConexion: Boolean) {
+        estadoEsError = true
+
         val titulo = if (sinConexion) "No pudimos conectar" else "No pudimos cargar el préstamo"
-        estadoView.mostrarError(titulo, mensaje) { presentador.reintentar() }
+
+        estadoView.mostrarError(titulo, mensaje) {
+            presentador.reintentar()
+        }
+
+        AccesibilidadHelper.aplicarPreferencias(estadoView)
+        AccesibilidadHelper.aplicarContrasteEstado(estadoView, true)
     }
 
     override fun mostrarDetalle(detalle: PrestamoDetalle) {
         estadoView.ocultarEstado()
 
+        detalleActual = detalle
+
         tvFechaPrestamo.text = Formato.fecha(detalle.fechaPrestamo)
         tvFechaLimite.text = Formato.fecha(detalle.fechaDevolucion)
 
-        // Estado: Vigente / Vencido como en el diseño; Devuelto y Multa pagada usan el nombre del servidor
+        // Estado del préstamo
         val activoATiempo = detalle.idEstatus == 1 && !detalle.vencido
         val esAviso = detalle.vencido || detalle.idEstatus == 3
+
         tvEstado.text = when {
             activoATiempo -> "Vigente"
             esAviso -> "Vencido"
             else -> detalle.estatus
         }
-        tarjetaEstado.setBackgroundResource(if (esAviso) R.drawable.bg_chip_vencido else R.drawable.bg_chip_vigente)
 
-        // Segunda tarjeta: días restantes (a tiempo) o días de retraso (todo lo demás). Valores del servidor.
+        // Días restantes o días de retraso
         if (activoATiempo) {
             tvDiasEtiqueta.text = "Días restantes"
             tvDias.text = (detalle.diasRestantes ?: 0).toString()
-            tvDias.setTextColor(ContextCompat.getColor(this, R.color.sib_primario))
         } else {
             tvDiasEtiqueta.text = "Días de retraso"
             tvDias.text = detalle.diasRetraso.toString()
-            tvDias.setTextColor(
-                ContextCompat.getColor(this, if (detalle.diasRetraso > 0) R.color.sib_multa else R.color.sib_primario)
-            )
         }
 
-        // Bloque de multa: SOLO si el servidor devuelve una multa
+        // Bloque de multa: solo si el servidor devuelve una multa
         if (detalle.multa > 0) {
             tarjetaMulta.visibility = View.VISIBLE
             tvMultaEtiqueta.text = if (detalle.multaPagada) "Multa pagada" else "Multa acumulada"
@@ -130,12 +193,16 @@ class DetallePrestamoActivity : AppCompatActivity(), DetallePrestamoContract.Vie
         tvLibro.text = detalle.titulo
         tvAutor.text = detalle.autor
         tvIsbn.text = detalle.isbn
+
+        aplicarAccesibilidad()
     }
 
     override fun sesionExpirada() {
         Toast.makeText(this, "Tu sesión expiró. Inicia sesión de nuevo.", Toast.LENGTH_LONG).show()
+
         val intent = Intent(this, LoginActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+
         startActivity(intent)
         finish()
     }

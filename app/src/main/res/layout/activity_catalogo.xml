@@ -61,14 +61,17 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="48dp"
+                android:labelFor="@id/txtBuscar"
                 android:text="@string/catalogo_buscar_un_libro"
                 android:textColor="@color/texto_negro"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
             <LinearLayout
+                android:id="@+id/contenedorBuscadorCatalogo"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
+                android:minHeight="60dp"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_campo_texto"
                 android:gravity="center_vertical"
@@ -97,6 +100,7 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/catalogo_buscar"
                     android:src="@drawable/ic_buscar" />
+
             </LinearLayout>
 
             <!-- Categorías -->
@@ -104,6 +108,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="32dp"
+                android:labelFor="@id/spnCategorias"
                 android:text="@string/catalogo_categorias"
                 android:textColor="@color/texto_negro"
                 android:textSize="18sp"
@@ -118,8 +123,10 @@
                 android:textSize="14sp" />
 
             <FrameLayout
+                android:id="@+id/contenedorCategoriasCatalogo"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
+                android:minHeight="60dp"
                 android:layout_marginTop="16dp"
                 android:background="@drawable/bg_campo_texto">
 
@@ -132,12 +139,14 @@
                     android:paddingEnd="40dp" />
 
                 <ImageView
+                    android:id="@+id/imgFlechaCategorias"
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:layout_gravity="end|center_vertical"
                     android:layout_marginEnd="16dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_flecha_abajo" />
+
             </FrameLayout>
 
             <!-- Libros destacados -->
@@ -156,6 +165,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="24dp"
+                android:indeterminateTint="@color/verde_oscuro"
                 android:visibility="gone" />
 
             <TextView
@@ -202,11 +212,14 @@
                 android:text="@string/catalogo_descubre_tu_proxima_lectura"
                 android:textColor="@color/texto_etiqueta"
                 android:textSize="17sp" />
+
         </LinearLayout>
+
     </androidx.core.widget.NestedScrollView>
 
     <!-- Barra de navegación compartida -->
     <include
         android:id="@+id/navegacion"
         layout="@layout/layout_navegacion" />
+
 </LinearLayout>

@@ -40,4 +40,32 @@
     <color name="fondo_tarjeta">@color/lector_tarjeta</color>
     <color name="borde_tarjeta">@color/lector_borde_suave</color>
 
+    <!-- PALETA DE ALTO CONTRASTE - BLANCO Y NEGRO -->
+
+    <!-- Fondos -->
+    <color name="contraste_fondo">#000000</color>
+    <color name="contraste_tarjeta">#000000</color>
+    <color name="contraste_campo">#000000</color>
+    <color name="contraste_encabezado">#000000</color>
+    <color name="contraste_navegacion">#000000</color>
+
+    <!-- Textos -->
+    <color name="contraste_texto_principal">#FFFFFF</color>
+    <color name="contraste_texto_secundario">#FFFFFF</color>
+    <color name="contraste_texto_hint">#FFFFFF</color>
+
+    <!-- Botones -->
+    <color name="contraste_boton_primario">#FFFFFF</color>
+    <color name="contraste_texto_boton_primario">#000000</color>
+
+    <color name="contraste_boton_secundario">#000000</color>
+    <color name="contraste_texto_boton_secundario">#FFFFFF</color>
+
+    <!-- Bordes, iconos y estados -->
+    <color name="contraste_borde">#FFFFFF</color>
+    <color name="contraste_icono">#FFFFFF</color>
+    <color name="contraste_indicador">#FFFFFF</color>
+    <color name="contraste_error">#FFFFFF</color>
+    <color name="contraste_exito">#FFFFFF</color>
+
 </resources>

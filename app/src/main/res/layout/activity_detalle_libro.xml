@@ -30,6 +30,7 @@
 
             <!-- Título, autor y portada -->
             <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/contenedorDetalleLibro"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -95,6 +96,7 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/lblAutor"
                     tools:text="Gabriel García Márquez" />
+
             </androidx.constraintlayout.widget.ConstraintLayout>
 
             <ProgressBar
@@ -103,16 +105,19 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="16dp"
+                android:indeterminateTint="@color/verde_oscuro"
                 android:visibility="gone" />
 
             <!-- Categoría y Disponibles -->
             <LinearLayout
+                android:id="@+id/contenedorDatosDetalleLibro"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="48dp"
                 android:orientation="horizontal">
 
                 <LinearLayout
+                    android:id="@+id/contenedorDetalleCategoria"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="10dp"
@@ -138,9 +143,11 @@
                         android:textSize="18sp"
                         android:textStyle="bold"
                         tools:text="Novela" />
+
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/contenedorDetalleDisponibles"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
@@ -166,7 +173,9 @@
                         android:textSize="24sp"
                         android:textStyle="bold"
                         tools:text="4" />
+
                 </LinearLayout>
+
             </LinearLayout>
 
             <!-- Descripción -->
@@ -190,6 +199,7 @@
 
             <!-- ISBN -->
             <LinearLayout
+                android:id="@+id/contenedorDetalleIsbn"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="40dp"
@@ -213,12 +223,16 @@
                     android:textSize="18sp"
                     android:textStyle="bold"
                     tools:text="9780307474728" />
+
             </LinearLayout>
+
         </LinearLayout>
+
     </ScrollView>
 
     <!-- Barra de navegación compartida -->
     <include
         android:id="@+id/navegacion"
         layout="@layout/layout_navegacion" />
+
 </LinearLayout>

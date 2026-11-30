@@ -4,6 +4,7 @@ import android.util.Patterns
 import com.example.app_sibcap.vista.EditarPerfilActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.app_sibcap.modelo.clsPerfilModelo
+import com.example.app_sibcap.modelo.SesionManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
 import kotlinx.coroutines.launch
@@ -15,7 +16,10 @@ class clsEditarPerfilPresenter(
 ) {
 
     private val modelo = clsPerfilModelo()
+    private val sesion = SesionManager(vista)
+
     private var operacionEnCurso = false
+
 
     fun cargarDatos(token: String) {
 
@@ -28,52 +32,78 @@ class clsEditarPerfilPresenter(
             vista.mostrarCarga("Cargando información…")
 
             try {
+
                 val respuesta = modelo.obtenerPerfil(token)
 
                 if (respuesta.success && respuesta.data != null) {
+
                     vista.mostrarDatos(respuesta.data)
+                    vista.ocultarCarga()
+
                 } else {
-                    vista.mostrarError(respuesta.message)
+
+                    vista.mostrarErrorConsulta(
+                        respuesta.message.ifBlank {
+                            "No fue posible consultar tus datos."
+                        }
+                    )
                 }
 
             } catch (e: CancellationException) {
+
                 throw e
+
             } catch (e: HttpException) {
 
-                val mensaje = when (e.code()) {
-                    401 -> "Tu sesión ha vencido. Inicia sesión nuevamente."
-                    404 -> "No se encontró el perfil del lector."
-                    else -> "No fue posible consultar tus datos."
-                }
+                when (e.code()) {
 
-                vista.mostrarError(mensaje)
+                    401 -> vista.sesionExpirada()
+
+                    403 -> vista.mostrarErrorConsulta(
+                        "No tienes permiso para consultar este perfil."
+                    )
+
+                    404 -> vista.mostrarErrorConsulta(
+                        "No se encontró el perfil del lector."
+                    )
+
+                    else -> vista.mostrarErrorConsulta(
+                        "No fue posible consultar tus datos."
+                    )
+                }
 
             } catch (e: IOException) {
 
-                vista.mostrarError(
+                vista.mostrarErrorConsulta(
                     "Verifica tu conexión a Internet."
                 )
 
             } catch (e: SerializationException) {
 
-                vista.mostrarError(
+                vista.mostrarErrorConsulta(
                     "No fue posible interpretar la respuesta del servidor."
                 )
 
-            } finally {
-                operacionEnCurso = false
+            } catch (e: Exception) {
 
-                if (!vista.isFinishing && !vista.isDestroyed) {
-                    vista.ocultarCarga()
-                }
+                vista.mostrarErrorConsulta(
+                    "Ocurrió un error inesperado al consultar tus datos."
+                )
+
+            } finally {
+
+                operacionEnCurso = false
             }
         }
     }
+
     fun guardarCambios(
         usuario: String,
         correo: String,
         telefono: String
     ) {
+
+        if (operacionEnCurso) return
 
         // Validar nombre de usuario
         if (usuario.isBlank()) {
@@ -102,7 +132,9 @@ class clsEditarPerfilPresenter(
         }
 
         if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
-            vista.mostrarError("El correo electrónico no es válido.")
+            vista.mostrarError(
+                "El correo electrónico no es válido."
+            )
             return
         }
 
@@ -110,7 +142,9 @@ class clsEditarPerfilPresenter(
         if (telefono.isNotEmpty() &&
             !telefono.matches(Regex("^[0-9+\\s()-]{7,15}$"))
         ) {
-            vista.mostrarError("El teléfono no tiene un formato válido.")
+            vista.mostrarError(
+                "El teléfono no tiene un formato válido."
+            )
             return
         }
 
@@ -122,8 +156,27 @@ class clsEditarPerfilPresenter(
         correo: String,
         telefono: String
     ) {
-        // Pendiente: obtener el token de sesión.
+
+        if (operacionEnCurso) return
+
+        // Recuperar el token de la sesión compartida
+        val token = sesion.token()
+
+        if (token.isNullOrBlank()) {
+
+            vista.sesionExpirada()
+            return
+        }
+
+        // Enviar los cambios al servidor
+        actualizarPerfil(
+            token,
+            usuario,
+            correo,
+            telefono
+        )
     }
+
 
     private fun actualizarPerfil(
         token: String,
@@ -150,28 +203,48 @@ class clsEditarPerfilPresenter(
                 )
 
                 if (respuesta.success && respuesta.data != null) {
+
                     vista.ocultarCarga()
                     vista.mostrarEdicionExitosa()
+
                 } else {
-                    vista.mostrarErrorGuardado(respuesta.message)
+
+                    vista.mostrarErrorGuardado(
+                        respuesta.message.ifBlank {
+                            "No fue posible actualizar el perfil."
+                        }
+                    )
                 }
 
             } catch (e: CancellationException) {
+
                 throw e
+
             } catch (e: HttpException) {
 
-                val mensaje = when (e.code()) {
-                    400 -> "Los datos proporcionados no son válidos."
-                    401 -> "Tu sesión ha vencido. Inicia sesión nuevamente."
-                    404 -> "No se encontró el perfil del lector."
-                    409 -> "El correo o nombre de usuario ya está registrado."
-                    else -> "No fue posible actualizar el perfil."
-                }
+                when (e.code()) {
 
-                if (e.code() == 401 || e.code() == 404) {
-                    vista.mostrarError(mensaje)
-                } else {
-                    vista.mostrarErrorGuardado(mensaje)
+                    400 -> vista.mostrarErrorGuardado(
+                        "Los datos proporcionados no son válidos."
+                    )
+
+                    401 -> vista.sesionExpirada()
+
+                    403 -> vista.mostrarErrorGuardado(
+                        "No tienes permiso para actualizar este perfil."
+                    )
+
+                    404 -> vista.mostrarErrorGuardado(
+                        "No se encontró el perfil del lector."
+                    )
+
+                    409 -> vista.mostrarErrorGuardado(
+                        "El correo o nombre de usuario ya está registrado."
+                    )
+
+                    else -> vista.mostrarErrorGuardado(
+                        "No fue posible actualizar el perfil."
+                    )
                 }
 
             } catch (e: IOException) {
@@ -186,13 +259,17 @@ class clsEditarPerfilPresenter(
                     "No fue posible confirmar los cambios. La respuesta del servidor no es válida."
                 )
 
-            } finally {
-                operacionEnCurso = false
+            } catch (e: Exception) {
 
-                if (!vista.isFinishing && !vista.isDestroyed) {
-                    vista.ocultarCarga()
-                }
-            }
+                vista.mostrarErrorGuardado(
+                    "Ocurrió un error inesperado al actualizar el perfil."
+                )
+
+            } finally {
+
+                operacionEnCurso = false
             }
         }
     }
+
+}

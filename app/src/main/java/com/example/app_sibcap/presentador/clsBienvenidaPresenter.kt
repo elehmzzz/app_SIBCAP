@@ -17,10 +17,13 @@ class clsBienvenidaPresenter(val vista: BienvenidaActivity) {
 
     private var nombreUsuario: String? = null
     private var audioSonando = false
+    private var modoReproduccion = false
 
-    fun iniciar(nombre: String?, usuario: String?) {
+    fun iniciar(nombre: String?, usuario: String?, reproduccion: Boolean = false) {
         nombreUsuario = nombre
-        if (!usuario.isNullOrBlank()) {
+        modoReproduccion = reproduccion
+
+        if (!modoReproduccion && !usuario.isNullOrBlank()) {
             clsPreferenciasModelo(vista).marcarBienvenidaVista(usuario)
         }
     }
@@ -60,6 +63,11 @@ class clsBienvenidaPresenter(val vista: BienvenidaActivity) {
     // "Ir a mi catálogo" y "Omitir introducción" llevan al Catálogo.
     // Crear y lanzar el Intent directamente desde el Presentador
     fun irACatalogo() {
+        if (modoReproduccion) {
+            vista.finish()
+            return
+        }
+
         val intent = Intent(vista, CatalogoActivity::class.java)
         intent.putExtra("NOMBRE_USUARIO", nombreUsuario)
         vista.startActivity(intent)
