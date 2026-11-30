@@ -140,16 +140,23 @@ object AccesibilidadHelper {
             adaptarDatosDetalleLibro(vista, activo)
         }
 
-        // Adaptar las tarjetas de resumen de préstamos
-        if (vista is LinearLayout && vista.id == R.id.contenedorResumenPrestamos) {
+        // Adaptar las tarjetas de resumen y detalle de préstamos
+        if (vista is LinearLayout && (vista.id == R.id.contenedorResumenPrestamos ||
+                    vista.id == R.id.contenedorFechasPrestamo ||
+                    vista.id == R.id.contenedorEstadoDiasPrestamo)) {
             adaptarResumenPrestamos(vista, activo)
+        }
+
+        // Adaptar el encabezado secundario de Detalle del préstamo
+        if (vista is TextView && vista.id == R.id.txtEncabezadoTitulo &&
+            vista.rootView.findViewById<View>(R.id.contenedorFechasPrestamo) != null) {
+            adaptarEncabezadoDetallePrestamo(vista, activo)
         }
 
         // Adaptar la distribución del estado y la multa
         if (vista is LinearLayout && vista.id == R.id.contenedorEstadoMulta) {
             adaptarEstadoMultaPrestamo(vista, activo)
         }
-
         // Excluir CheckBox y otros CompoundButton
         if (vista is Button && vista !is CompoundButton) {
 
@@ -377,7 +384,8 @@ object AccesibilidadHelper {
         vista.layoutParams = parametros
     }
 
-    // Colocar las tarjetas del resumen una debajo de otra
+
+    // Colocar las tarjetas de préstamos una debajo de otra
     private fun adaptarResumenPrestamos(contenedor: LinearLayout, activo: Boolean) {
 
         val orientacionOriginal = orientacionesPrestamosOriginales.getOrPut(contenedor) { contenedor.orientation }
@@ -388,7 +396,17 @@ object AccesibilidadHelper {
 
             val tarjeta = contenedor.getChildAt(i)
 
-            if (tarjeta.id != R.id.contenedorLibrosPrestados && tarjeta.id != R.id.contenedorLibrosVencidos) continue
+            val esTarjetaPrestamo = when (tarjeta.id) {
+                R.id.contenedorLibrosPrestados,
+                R.id.contenedorLibrosVencidos,
+                R.id.tarjetaFechaPrestamo,
+                R.id.tarjetaFechaLimite,
+                R.id.tarjetaEstado,
+                R.id.tarjetaDiasPrestamo -> true
+                else -> false
+            }
+
+            if (!esTarjetaPrestamo) continue
 
             val parametros = tarjeta.layoutParams as? LinearLayout.LayoutParams ?: continue
 
@@ -415,11 +433,47 @@ object AccesibilidadHelper {
 
             } else {
 
-                // Recuperar la distribución horizontal original
                 tarjeta.layoutParams = LinearLayout.LayoutParams(original)
                 tarjeta.minimumHeight = minimoOriginal
             }
         }
+    }
+
+
+    // Adaptar el encabezado de Detalle del préstamo
+    private fun adaptarEncabezadoDetallePrestamo(titulo: TextView, activo: Boolean) {
+
+        val contenedor = titulo.parent as? LinearLayout ?: return
+        val boton = contenedor.findViewById<View>(R.id.btnEncabezadoRegresar) ?: return
+
+        val parametrosContenedor = contenedor.layoutParams ?: return
+        val parametrosBoton = boton.layoutParams ?: return
+
+        val lineas = lineasOriginales.getOrPut(titulo) { titulo.maxLines }
+
+        val originalContenedor = dimensionesPrestamosOriginales.getOrPut(contenedor) {
+            DimensionesOriginales(parametrosContenedor.width, parametrosContenedor.height, contenedor.minimumHeight)
+        }
+
+        val originalBoton = dimensionesPrestamosOriginales.getOrPut(boton) {
+            DimensionesOriginales(parametrosBoton.width, parametrosBoton.height, boton.minimumHeight)
+        }
+
+        titulo.maxLines = if (activo) Int.MAX_VALUE else lineas
+
+        parametrosContenedor.height = if (activo) ViewGroup.LayoutParams.WRAP_CONTENT else originalContenedor.alto
+
+        contenedor.minimumHeight = if (activo) {
+            maxOf(originalContenedor.minimo, (originalContenedor.alto * FACTOR_BOTON).roundToInt())
+        } else {
+            originalContenedor.minimo
+        }
+
+        parametrosBoton.width = if (activo) (originalBoton.ancho * FACTOR_BOTON).roundToInt() else originalBoton.ancho
+        parametrosBoton.height = if (activo) (originalBoton.alto * FACTOR_BOTON).roundToInt() else originalBoton.alto
+
+        contenedor.layoutParams = parametrosContenedor
+        boton.layoutParams = parametrosBoton
     }
 
     // Colocar el estado y la multa en filas independientes
@@ -511,6 +565,7 @@ object AccesibilidadHelper {
                     R.id.navegacion -> cambiarFondoColor(vista, R.color.contraste_navegacion)
                     R.id.contenedorResumenCuenta -> cambiarFondoColor(vista, R.color.contraste_tarjeta)
 
+
                     // Tarjetas de perfil, accesibilidad, bienvenida, catálogo, detalle y préstamos
                     R.id.datoNombre,
                     R.id.datoApellidoPaterno,
@@ -529,8 +584,20 @@ object AccesibilidadHelper {
                     R.id.contenedorLibrosPrestados,
                     R.id.contenedorLibrosVencidos,
                     R.id.contenedorMultasPendientes,
-                    R.id.contenedorTarjetaPrestamo ->
+                    R.id.contenedorTarjetaPrestamo,
+                    R.id.tarjetaFechaPrestamo,
+                    R.id.tarjetaFechaLimite,
+                    R.id.tarjetaDiasPrestamo,
+                    R.id.tarjetaMulta,
+                    R.id.tarjetaDatosPrestamo ->
                         cambiarFondoDrawable(vista, R.drawable.bg_contraste_tarjeta_dato)
+
+
+                    // Separadores de Detalle del préstamo
+                    R.id.separadorCodigoPrestamo,
+                    R.id.separadorLibroPrestamo,
+                    R.id.separadorAutorPrestamo ->
+                        cambiarFondoColor(vista, R.color.contraste_texto_secundario)
 
                     // Botones Material
                     R.id.btnIrCatalogo,
@@ -748,9 +815,17 @@ object AccesibilidadHelper {
                     vista.id == R.id.tvSinResultados ->
                 R.color.contraste_texto_secundario
 
-            // Textos restantes dentro de la pantalla de Préstamos
+
+            // Textos secundarios de Detalle del préstamo
+            vista.id == R.id.tvSubtitulo ||
+                    vista.id == R.id.tvDiasEtiqueta ||
+                    vista.id == R.id.tvMultaEtiqueta ->
+                R.color.contraste_texto_secundario
+
+            // Textos restantes de Préstamos y Detalle del préstamo
             perteneceAContenedor(vista, R.id.scrollPrestamos) ||
-                    perteneceAContenedor(vista, R.id.contenedorTarjetaPrestamo) ->
+                    perteneceAContenedor(vista, R.id.contenedorTarjetaPrestamo) ||
+                    perteneceAContenedor(vista, R.id.scrollDetalle) ->
                 R.color.contraste_texto_principal
 
             // Estados de carga y error
