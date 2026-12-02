@@ -1,4 +1,8 @@
 package com.example.app_sibcap.modelo
+import  kotlinx.serialization.Serializable
 
-class RegistroResponse {
-}
+@Serializable
+data class RegistroResponse(
+    val success: Boolean,
+    val message:String
+)
