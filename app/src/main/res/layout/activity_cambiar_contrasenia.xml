@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/lector_fondo"
+    android:orientation="vertical"
+    android:focusable="true"
+    android:focusableInTouchMode="true">
+
+    <!-- Encabezado reutilizable -->
+    <include
+        android:id="@+id/encabezado"
+        layout="@layout/layout_encabezado_regresar" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scrollCambiarContrasenia"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="22dp"
+                android:paddingEnd="22dp"
+                android:paddingTop="70dp"
+                android:paddingBottom="40dp">
+
+                <!-- Título -->
+                <TextView
+                    android:id="@+id/txtTitulo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Cambiar contraseña"
+                    android:textColor="@color/texto_negro"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <!-- Descripción -->
+                <TextView
+                    android:id="@+id/txtDescripcion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:text="Actualiza tu contraseña para mantener protegida tu cuenta."
+                    android:textColor="@color/texto_hint"
+                    android:textSize="14sp" />
+
+                <!-- Contraseña actual -->
+                <TextView
+                    android:id="@+id/txtContraseniaActual"
+                    style="@style/EtiquetaFormulario"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="50dp"
+                    android:labelFor="@id/edtContraseniaActual"
+                    android:text="Contraseña actual"
+                    android:textColor="@color/texto_negro"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/contenedorContraseniaActual"
+                    style="@style/CajaFormulario"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:saveEnabled="false"
+                    app:endIconMode="password_toggle"
+                    app:endIconTint="@color/lector_texto_secundario">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/edtContraseniaActual"
+                        style="@style/CampoFormulario"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="54dp"
+                        android:inputType="textPassword"
+                        android:saveEnabled="false"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp"
+                        android:textColor="@color/texto_negro"
+                        android:textSize="15sp"
+                        tools:hint="••••••••" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Nueva contraseña -->
+                <TextView
+                    android:id="@+id/txtNuevaContrasenia"
+                    style="@style/EtiquetaFormulario"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="30dp"
+                    android:labelFor="@id/edtNuevaContrasenia"
+                    android:text="Nueva contraseña"
+                    android:textColor="@color/texto_negro"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/contenedorNuevaContrasenia"
+                    style="@style/CajaFormulario"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:saveEnabled="false"
+                    app:endIconMode="password_toggle"
+                    app:endIconTint="@color/lector_texto_secundario">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/edtNuevaContrasenia"
+                        style="@style/CampoFormulario"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="54dp"
+                        android:inputType="textPassword"
+                        android:saveEnabled="false"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp"
+                        android:textColor="@color/texto_negro"
+                        android:textSize="15sp"
+                        tools:hint="••••••••" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Confirmar nueva contraseña -->
+                <TextView
+                    android:id="@+id/txtConfirmarContrasenia"
+                    style="@style/EtiquetaFormulario"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="30dp"
+                    android:labelFor="@id/edtConfirmarContrasenia"
+                    android:text="Confirmar nueva contraseña"
+                    android:textColor="@color/texto_negro"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/contenedorConfirmarContrasenia"
+                    style="@style/CajaFormulario"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:saveEnabled="false"
+                    app:endIconMode="password_toggle"
+                    app:endIconTint="@color/lector_texto_secundario">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/edtConfirmarContrasenia"
+                        style="@style/CampoFormulario"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="54dp"
+                        android:inputType="textPassword"
+                        android:saveEnabled="false"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp"
+                        android:textColor="@color/texto_negro"
+                        android:textSize="15sp"
+                        tools:hint="••••••••" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Nota de seguridad -->
+                <TextView
+                    android:id="@+id/txtNotaContrasenia"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="38dp"
+                    android:text="Utiliza una contraseña segura. No se mostrará en tu perfil ni en la edición de datos."
+                    android:textColor="@color/texto_hint"
+                    android:textSize="14sp" />
+
+                <!-- Actualizar contraseña -->
+                <Button
+                    android:id="@+id/btnActualizarContrasenia"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="48dp"
+                    android:background="@drawable/lector_boton_primario"
+                    app:backgroundTint="@color/lector_boton_primario"
+                    android:text="Actualizar contraseña"
+                    android:textAllCaps="false"
+                    android:textColor="@color/lector_texto_boton_primario"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+        </androidx.core.widget.NestedScrollView>
+
+        <!-- Componente reutilizable de carga y error -->
+        <com.example.app_sibcap.vista.EstadoView
+            android:id="@+id/estadoView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+    </FrameLayout>
+
+</LinearLayout>

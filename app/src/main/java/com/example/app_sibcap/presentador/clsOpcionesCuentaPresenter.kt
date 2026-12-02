@@ -14,7 +14,7 @@ class clsOpcionesCuentaPresenter(private val vista: OpcionesCuentaActivity) {
     }
 
     fun cambiarContrasenia() {
-        vista.mostrarMensaje("La opción de cambiar contraseña aún no está disponible.")
+        vista.abrirCambiarContrasenia()
     }
 
     fun abrirAccesibilidad() {

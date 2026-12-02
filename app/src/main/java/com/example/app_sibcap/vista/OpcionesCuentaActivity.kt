@@ -80,14 +80,18 @@ class OpcionesCuentaActivity : AppCompatActivity() {
     }
 
     // NAVEGACIÓN
-
     fun abrirEditarInformacion() {
         startActivity(Intent(this, EditarPerfilActivity::class.java))
+    }
+
+    fun abrirCambiarContrasenia() {
+        startActivity(Intent(this, CambiarContraseniaActivity::class.java))
     }
 
     fun abrirAccesibilidad() {
         startActivity(Intent(this, AccesibilidadActivity::class.java))
     }
+
 
     fun abrirBienvenida() {
         val sesion = SesionManager(this)

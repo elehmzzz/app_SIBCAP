@@ -20,6 +20,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.widget.ImageViewCompat
 import com.example.app_sibcap.R
+import com.google.android.material.textfield.TextInputLayout
 import com.example.app_sibcap.modelo.SesionManager
 import com.example.app_sibcap.modelo.clsAccesibilidadLocalModelo
 import java.util.WeakHashMap
@@ -548,6 +549,13 @@ object AccesibilidadHelper {
 
     private fun recorrerContraste(vista: View, activo: Boolean) {
 
+        // Adaptar los campos de contraseña de Material Design
+        if (vista is TextInputLayout && (vista.id == R.id.contenedorContraseniaActual ||
+                    vista.id == R.id.contenedorNuevaContrasenia ||
+                    vista.id == R.id.contenedorConfirmarContrasenia)) {
+            adaptarCampoContrasenia(vista, activo)
+        }
+
         if (activo) {
 
             // Botones secundarios identificados mediante etiquetas
@@ -617,6 +625,7 @@ object AccesibilidadHelper {
                     R.id.btnOpcionesCuenta,
                     R.id.btnEditarInformacion,
                     R.id.btnCambiarContrasenia,
+                    R.id.btnActualizarContrasenia,
                     R.id.btnAccesibilidad,
                     R.id.btnVerBienvenida,
                     R.id.btnCerrarSesion,
@@ -741,6 +750,25 @@ object AccesibilidadHelper {
         }
     }
 
+    // Adaptar los campos de contraseña y sus iconos
+    private fun adaptarCampoContrasenia(campo: TextInputLayout, activo: Boolean) {
+
+        val colorFondo = if (activo) R.color.contraste_campo else R.color.fondo_campo
+        val colorIcono = if (activo) R.color.contraste_icono else R.color.lector_texto_secundario
+
+        campo.boxBackgroundColor = obtenerColor(campo, colorFondo)
+
+        val coloresBorde = if (activo) {
+            ColorStateList.valueOf(obtenerColor(campo, R.color.contraste_borde))
+        } else {
+            ContextCompat.getColorStateList(campo.context, R.color.borde_campo_selector)
+        }
+
+        coloresBorde?.let { campo.setBoxStrokeColorStateList(it) }
+
+        campo.setEndIconTintList(ColorStateList.valueOf(obtenerColor(campo, colorIcono)))
+    }
+
     // Cambiar el color de los textos
     private fun aplicarColorTexto(vista: TextView) {
 
@@ -760,6 +788,7 @@ object AccesibilidadHelper {
             vista.id == R.id.btnOpcionesCuenta ||
                     vista.id == R.id.btnEditarInformacion ||
                     vista.id == R.id.btnCambiarContrasenia ||
+                    vista.id == R.id.btnActualizarContrasenia ||
                     vista.id == R.id.btnAccesibilidad ||
                     vista.id == R.id.btnVerBienvenida ||
                     vista.id == R.id.btnCerrarSesion ||
