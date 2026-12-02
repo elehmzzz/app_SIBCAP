@@ -1,7 +1,10 @@
 plugins {
     alias(libs.plugins.android.application)
     // 1. Agregar el plugin de Kotlin Serialization
-    kotlin("plugin.serialization") version "1.9.24" // Asegúrate de usar la versión acorde a tu Kotlin
+    kotlin("plugin.serialization") // Asegúrate de usar la versión acorde a tu Kotlin
+    //firebase complementos
+    // Add the Google services Gradle plugin
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -56,4 +59,11 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // Para imágenes
     implementation("com.github.bumptech.glide:glide:4.16.0")
+
+    // Import the Firebase BoM
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    // TODO: Add the dependencies for Firebase products you want to use
+    // When using the BoM, don't specify versions in Firebase dependencies
+    implementation("com.google.firebase:firebase-analytics")
+
 }
